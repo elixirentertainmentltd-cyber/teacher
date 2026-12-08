@@ -24,3 +24,9 @@ This is the **first migration step**, not a deployed CMS. The SQL schema in `dat
 4. Add authenticated direct uploads, previews, downloads, edit/delete and media manager.
 5. Add dynamic taxonomy management, homepage controls, and publishing workflow.
 6. Test migration, permissions, upload/download, rollback and build before merging.
+
+## Multiple PDFs per lesson (migration 004)
+
+The admin resource editor now supports up to 100 named PDF attachments, each up to 20 MB (the existing upload limit). Existing main files and external links are retained. The new association table is created on the first save of a resource with attachments, outside the resource transaction, if the database account has CREATE permission. If the account does not have this permission, back up the database and run `database/004_resource_attachments.sql` in the Teach Me a Lesson database using phpMyAdmin before saving attachments. This idempotent migration does not modify existing rows. Existing single-file resources continue to work before the migration. Resource edits save attachment links and classifications together; removing an attachment unlinks it, not the stored media file. Only published resources expose their attached files publicly.
+
+After deployment, test two PDFs on a draft, rename one, publish, verify both downloads in a signed-out browser, remove one, and confirm its link is no longer public unless used by another published resource.

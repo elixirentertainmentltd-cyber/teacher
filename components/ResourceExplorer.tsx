@@ -124,14 +124,9 @@ export default function ResourceExplorer({
               {items.map((resource) => {
                 const external = resource.url.startsWith("http");
                 const hasDetails = resource.stages.length > 0 || !!resource.years.trim();
-                return (
-                  <a
-                    key={resource.id}
-                    className="resource-card accent-purple"
-                    href={resource.url}
-                    target={external ? "_blank" : undefined}
-                    rel={external ? "noopener noreferrer" : undefined}
-                  >
+                const attachments = resource.attachments ?? [];
+                const content = (
+                  <>
                     <div className="resource-top">
                       <span className="resource-subject">
                         {resource.subject}{resource.category ? ` · ${resource.category}` : ""}
@@ -150,6 +145,24 @@ export default function ResourceExplorer({
                         {resource.years.trim() && <span>{resource.years}</span>}
                       </div>
                     )}
+                  </>
+                );
+                if (attachments.length) return (
+                  <article key={resource.id} className="resource-card accent-purple">
+                    {content}
+                    <div className="resource-attachment-links" aria-label={"Downloads for " + resource.title}>
+                      <strong>Lesson downloads</strong>
+                      {resource.url !== "#" && !attachments.some(file => file.url === resource.url) &&
+                        <a className="button button-outline" href={resource.url} target="_blank" rel="noopener noreferrer">Open main resource <ArrowUpRight size={15}/></a>}
+                      {attachments.map(file => <a key={file.url} className="button button-outline" href={file.url}
+                        target="_blank" rel="noopener noreferrer">{file.label} <span>PDF</span></a>)}
+                    </div>
+                  </article>
+                );
+                return (
+                  <a key={resource.id} className="resource-card accent-purple" href={resource.url}
+                    target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+                    {content}
                   </a>
                 );
               })}
