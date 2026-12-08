@@ -355,3 +355,12 @@ img{max-width:100%}
     grid-template-columns: 1fr;
   }
 }
+
+/* Named lesson downloads */
+.resource-attachments-editor{grid-column:1/-1;min-width:0;border:1px solid #e8e2f1;border-radius:16px;padding:18px;margin:0}
+.resource-attachments-editor legend{font-weight:900;padding:0 8px}
+.attachment-edit-row{display:grid;gap:8px;border-top:1px solid #ede8f4;padding:12px 0}
+.attachment-edit-row .field-label{margin-bottom:4px}
+.resource-attachment-links{display:grid;gap:8px;border-top:1px solid #f0eef3;padding-top:14px;margin-top:14px}
+.resource-attachment-links .button{justify-content:space-between;white-space:normal;overflow-wrap:anywhere;text-align:left;gap:10px;font-size:13px;padding:10px 12px}
+.resource-attachment-links .button span{font-size:10px;font-weight:900;flex-shrink:0}
