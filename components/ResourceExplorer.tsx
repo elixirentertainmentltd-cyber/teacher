@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { Sticker } from "./Stationery";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, BookOpen, Pencil, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUpRight, Pencil, Search, SlidersHorizontal, X } from "lucide-react";
 import type { Resource } from "@/lib/resources";
 
 type Options = {
@@ -15,10 +17,18 @@ type Options = {
 type ExplorerProps = {
   resources: Resource[];
   options: Options;
+  initialQuery?: string;
   initialStage?: string;
   initialType?: string;
   initialSubject?: string;
 };
+
+function normalise(text:string) {
+  return text.toLowerCase().replace(/\bmaths?\b/g,"mathematics")
+    .replace(/\bcoloring\b/g,"colouring").replace(/wordsearch/g,"word search")
+    .replace(/\bkey stage (\d)\b/g,"ks$1").replace(/\bgcse\b/g,"ks4")
+    .replace(/[^a-z0-9]+/g," ").trim();
+}
 
 function ResourceCover({ url, title }: { url?: string; title: string }) {
   const [failed, setFailed] = useState(false);
@@ -36,6 +46,7 @@ function ResourceCover({ url, title }: { url?: string; title: string }) {
 export default function ResourceExplorer({
   resources,
   options,
+  initialQuery = "",
   initialStage = "All",
   initialType = "All",
   initialSubject = "All",
@@ -45,20 +56,26 @@ export default function ResourceExplorer({
   const [type, setType] = useState(initialType);
   const [category, setCategory] = useState("All");
   const [year, setYear] = useState("All");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
+  const router=useRouter();
+
+  const indexed = useMemo(() => resources.map(resource => ({
+    resource,
+    text: normalise([resource.title, resource.description, resource.category, resource.subject,
+      resource.type, resource.years, ...resource.stages].join(" ")),
+  })), [resources]);
 
   const items = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return resources.filter(
-      (resource) =>
-        (stage === "All" || resource.stages.includes(stage)) &&
-        (subject === "All" || resource.subject === subject) &&
-        (type === "All" || resource.type === type) &&
-        (category === "All" || resource.category === category) &&
-        (year === "All" || resource.years.split(",").map((value) => value.trim()).includes(year)) &&
-        (`${resource.title} ${resource.description} ${resource.category}`).toLowerCase().includes(needle)
-    );
-  }, [resources, stage, subject, type, category, year, query]);
+    const words = normalise(query).split(" ");
+    return indexed.filter(({resource, text}) =>
+      (stage === "All" || resource.stages.includes(stage)) &&
+      (subject === "All" || resource.subject === subject) &&
+      (type === "All" || resource.type === type) &&
+      (category === "All" || resource.category === category) &&
+      (year === "All" || resource.years.split(",").map(value => value.trim()).includes(year)) &&
+      words.every(word => /^\d+$/.test(word) ? text.split(" ").includes(word) : text.includes(word))
+    ).map(item => item.resource);
+  }, [indexed, stage, subject, type, category, year, query]);
 
   function reset() {
     setStage("All");
@@ -67,6 +84,7 @@ export default function ResourceExplorer({
     setCategory("All");
     setYear("All");
     setQuery("");
+    router.replace("/resources",{scroll:false});
   }
 
   function select(label: string, value: string, change: (next: string) => void, values: string[], allLabel: string) {
@@ -85,13 +103,11 @@ export default function ResourceExplorer({
 
   return (
     <>
-      <section className="inner-hero redesigned-library-hero">
-        <div className="container">
-          <span className="section-kicker"><BookOpen size={17} /> FREE RESOURCE LIBRARY</span>
-          <h1>Find it. Play it.<br /><span>Print it. Love it.</span></h1>
-          <p>Discover free teaching resources, printable materials and activities.</p>
-        </div>
-      </section>
+      <section className="notebook inside"><div className="container">
+        <div><h1>Resource <span>library</span></h1>
+          <p>Choose a subject or year group to find free activities and lesson downloads.</p>
+        </div><Sticker kind={1}/>
+      </div></section>
 
       <section className="section library-section">
         <div className="container">
@@ -99,7 +115,7 @@ export default function ResourceExplorer({
             <label className="search-box">
               <Search size={21} />
               <span className="sr-only">Search resources</span>
-              <input placeholder="Search the library…" value={query} onChange={(event) => setQuery(event.target.value)} />
+              <input type="search" placeholder="Search topics or subjects" value={query} onChange={(event) => setQuery(event.target.value)} />
             </label>
             <div className="library-selects">
               {select("Key stage", stage, setStage, options.stages, "All stages")}
@@ -109,13 +125,13 @@ export default function ResourceExplorer({
               {select("Category / topic", category, setCategory, options.categories, "All categories")}
             </div>
             <div className="library-filter-bottom">
-              <span><SlidersHorizontal size={16} /> Browse by your resource classifications</span>
+              <span><SlidersHorizontal size={16} /> Filter by stage, subject or topic</span>
               <button type="button" className="filter-clear" onClick={reset}>Reset filters <X size={15} /></button>
             </div>
           </div>
 
           <div className="results-bar">
-            <strong>{items.length} published {items.length === 1 ? "resource" : "resources"}</strong>
+            <strong role="status">{items.length} {items.length === 1 ? "resource" : "resources"}</strong>
             <span>Every resource is free.</span>
           </div>
 
@@ -131,12 +147,12 @@ export default function ResourceExplorer({
                       <span className="resource-subject">
                         {resource.subject}{resource.category ? ` · ${resource.category}` : ""}
                       </span>
-                      <span className="round-arrow"><ArrowUpRight size={18} /></span>
+                      {!attachments.length && <span className="round-arrow"><ArrowUpRight size={18} /></span>}
                     </div>
                     <ResourceCover url={resource.thumbnailUrl} title={resource.title} />
                     <div className="resource-body">
                       <span className="resource-type">{resource.type}</span>
-                      <h3>{resource.title}</h3>
+                      <h2>{resource.title}</h2>
                       <p>{resource.description}</p>
                     </div>
                     {hasDetails && (
@@ -169,9 +185,10 @@ export default function ResourceExplorer({
             </div>
           ) : (
             <div className="empty-state">
-              <span className="empty-emoji">📚</span>
+              <Sticker kind={1}/>
               <h2>{resources.length ? "No matching resources yet" : "Fresh resources are on their way"}</h2>
-              <p>{resources.length ? "Try changing the filters." : "We're creating new games, worksheets and teaching materials from scratch. Check back soon!"}</p>
+              <p>{resources.length ? "Try a shorter search or choose a different year group." : "We're creating new games, worksheets and teaching materials from scratch. Check back soon!"}</p>
+              {resources.length>0 && <button className="button button-primary" onClick={reset}>Show all resources</button>}
             </div>
           )}
         </div>

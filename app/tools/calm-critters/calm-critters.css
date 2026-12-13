@@ -254,3 +254,12 @@ body:has(.cc-v2)>.footer{display:none}
 
 .cc-v2 .cc-art-facing{transform:scaleX(var(--cc-art-facing,1))}
 .cc-v2 .cc-art-facing>img{display:block;width:100%;height:auto;max-height:none}
+
+/* Classroom activity panel. Keep the habitat clear during play. */
+.cc-v2 .cc-start-overlay {border:2px solid var(--ink);box-shadow:0 6px 0 var(--ink),0 12px 48px #14255330;background:#fcfffe}
+.cc-v2 .cc-start-overlay h1 {font-family:var(--display);font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.cc-v2 .cc-start-overlay h1 em {color:#14684e}
+.cc-v2 .cc-start-overlay p,.cc-v2 .cc-start-overlay h2 {color:var(--body)}
+.cc-v2 .cc-start-overlay button:not(.cc-preview-link) {background:#13634a;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+.cc-v2 .cc-start-overlay button.cc-preview-link {font-size:14px;color:#144c42;font-weight:850}
+.cc-v2 .cc-world-picker,.cc-v2 .cc-top-actions button {border:2px solid #162554;box-shadow:0 3px 0 #162554;background:white}

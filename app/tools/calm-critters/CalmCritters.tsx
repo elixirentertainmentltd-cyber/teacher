@@ -312,7 +312,7 @@ export default function CalmCritters({ initialScenes = DEFAULT_SCENES }: { initi
         </div>}
         <AnimatedCritters key={`${scene}-${demo?"preview":"classroom"}`} scene={sceneLabel} population={animals} retreating={tooLoud && settings.noiseResponse==="retreat"} paused={!(running||demo) || tooLoud}/>
         {!listening && !demo && <div className="cc-start-overlay">
-          <span className="cc-welcome-kicker">TEACH ME A LESSON</span><h1>Calm <em>Critters</em></h1><h2>Let quiet bring your world to life.</h2>
+          <h1>Calm <em>Critters</em></h1><h2>Let quiet bring your world to life.</h2>
           <p>Allow your microphone, then see who comes out when your classroom gets quiet.</p>
           <button type="button" onClick={()=>void connect(settings.deviceId)}><Mic size={20}/> Start listening</button>
           <button type="button" className="cc-preview-link" onClick={()=>{setDemo(true);setDemoAnimals(initialPopulation(sceneLabel,4,"preview"));setDemoNoise(false);pressureRef.current=0;recoveryRef.current=0;retreatClock.current=0;tooLoudRef.current=false;setTooLoud(false)}}>Preview the artwork without a microphone</button><small>No account. No recording. Completely free.</small>

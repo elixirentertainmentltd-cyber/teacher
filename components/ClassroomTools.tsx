@@ -9,7 +9,8 @@ export default function ClassroomTools() {
   const [picked,setPicked] = useState("");
   useEffect(()=>{
     if (!running) return;
-    const interval = window.setInterval(()=>setRemaining(seconds=>Math.max(0,seconds-1)),1000);
+    const deadline = Date.now() + remaining * 1000;
+    const interval = window.setInterval(()=>setRemaining(Math.max(0, Math.ceil((deadline-Date.now())/1000))),250);
     return ()=>window.clearInterval(interval);
   },[running]);
   useEffect(()=>{if (remaining===0) setRunning(false);},[remaining]);
@@ -27,14 +28,14 @@ export default function ClassroomTools() {
       <div className="timer-display" aria-live="off" role="timer">{mm}<span>:</span>{ss}</div>
       <div className="timer-presets" role="group" aria-label="Timer length">{[1,3,5,10,15].map(value=><button type="button" key={value} onClick={()=>changeMinutes(value)} className={minutes===value?"preset current":"preset"} aria-pressed={minutes===value}>{value} min</button>)}</div>
       <div className="tool-actions"><button className="button button-primary" onClick={()=>setRunning(value=>!value)} disabled={remaining===0}>{running?<Pause size={17}/>:<Play size={17}/>} {running?"Pause timer":"Start timer"}</button><button className="button button-outline" onClick={()=>{setRunning(false);setRemaining(minutes*60)}}><RotateCcw size={17}/> Reset</button></div>
-      {remaining===0&&<p className="timer-finished" role="status">Time’s up! Brilliant effort. ✨</p>}
+      {remaining===0&&<p className="timer-finished" role="status">Time’s up!</p>}
     </section>
     <section className="interactive-tool picker-tool">
-      <div className="tool-icon bubble-purple"><Users size={27}/></div><h2>Random pupil picker</h2><p>Paste one name per line to choose someone fairly for the next question.</p>
+      <div className="tool-icon bubble-purple"><Users size={27}/></div><h2>Random pupil picker</h2><p>Enter first names or initials, one per line.</p>
       <label className="field-label" htmlFor="pupil-names">Names <span>One per line</span><textarea id="pupil-names" rows={7} value={names} onChange={e=>{setNames(e.target.value);setPicked("");}} maxLength={3000}/></label>
       <button className="button button-primary picker-button" onClick={pickName} disabled={!names.trim()}><Shuffle size={19}/> Pick a name</button>
-      <div className="picked-name" aria-live="polite">{picked?<><small>THE NEXT STAR IS…</small><strong>{picked}</strong><Sparkles size={25}/></>:<span>Your next classroom star will appear here ✨</span>}</div>
-      <p className="privacy-hint">Names are only used in this browser tab. This tool does not send or save them to a server.</p>
+      <div className="picked-name" aria-live="polite">{picked?<><small>YOUR PICK</small><strong>{picked}</strong><Sparkles size={25}/></>:<span>The chosen name will appear here</span>}</div>
+      <p className="privacy-hint">Names stay in this tab and disappear when you reload.</p>
     </section>
   </div>;
 }
