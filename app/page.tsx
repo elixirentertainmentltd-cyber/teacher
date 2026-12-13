@@ -1,10 +1,40 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, CheckCircle2, Gamepad2, GraduationCap, HeartHandshake, Printer, Search, Sparkles, Timer } from "lucide-react";
+import { ArrowRight, Search, Star } from "lucide-react";
 import { STAGES } from "@/lib/resources";
-const features=[
- {title:"Interactive games",description:"New learning games are being built from scratch.",href:"/resources?type=interactive",icon:Gamepad2,tone:"games-tile",action:"Browse games"},
- {title:"Printable resources",description:"Fresh worksheets and printable materials, always free.",href:"/resources?type=printable",icon:Printer,tone:"print-tile",action:"Browse worksheets"},
- {title:"Classroom tools",description:"Practical helpers for busy teachers.",href:"/tools",icon:Timer,tone:"tools-tile",action:"Open tools"},
- {title:"SEND learning",description:"Inclusive learning resources as our library grows.",href:"/resources?subject=Special%20Education",icon:HeartHandshake,tone:"send-tile",action:"Explore SEND"}
-];
-export default function HomePage(){return <><section className="hero-shell refresh-hero"><div className="container hero-grid"><div className="hero-copy"><div className="eyebrow"><Sparkles size={15}/> FREE LEARNING FOR EVERYONE</div><h1>Learn a little.<br/><span className="hero-marker">Love it a lot.</span></h1><p className="hero-lead">A fresh home for interactive games, printable worksheets and teaching resources. Built for UK teachers, families and learners, with everything completely free.</p><div className="hero-actions"><Link href="/resources" className="button button-primary">Browse the library <ArrowRight size={18}/></Link><Link href="/tools" className="button button-outline">Classroom tools</Link></div><div className="hero-facts"><span><CheckCircle2 size={18}/> Always free</span><span><CheckCircle2 size={18}/> No memberships</span><span><CheckCircle2 size={18}/> KS1 to GCSE</span></div></div><div className="hero-art"><div className="hero-art-blob"/><img className="hero-mascot" src="/brand/teachrex.png" alt="Teachrex, Teach Me a Lesson's colourful mascot" width="620" height="620"/></div></div></section><div className="rainbow-strip" aria-hidden="true"/><section className="section quick-find"><div className="container"><div className="section-kicker"><Search size={17}/> EXPLORE TEACH ME A LESSON</div><div className="section-header"><div><h2>Everything in one <em>happy place.</em></h2><p>We're creating a brand-new library. Explore the categories while we build.</p></div></div><div className="discovery-grid">{features.map(f=><Link key={f.title} href={f.href} className={"discovery-card "+f.tone}><span className="discovery-icon"><f.icon size={27}/></span><h3>{f.title}</h3><p>{f.description}</p><span className="discovery-action">{f.action} <ArrowUpRight size={17}/></span></Link>)}</div></div></section><section className="section stage-section"><div className="container"><div className="section-kicker"><GraduationCap size={17}/> FIND YOUR KEY STAGE</div><div className="section-header"><div><h2>Learning for <em>every stage.</em></h2><p>Browse from Key Stage 1 through to GCSE.</p></div></div><div className="stage-grid">{STAGES.map((s,i)=><Link key={s.id} className={"stage-card stage-"+(i+1)} href={"/resources?stage="+s.id}><span className="stage-icon"><BookOpen size={25}/></span><span className="stage-id">{s.id}</span><strong>{s.label}</strong><span className="stage-years">{s.years}</span><span className="stage-caption">{s.caption}</span><span className="stage-arrow"><ArrowUpRight size={18}/></span></Link>)}</div></div></section><section className="bottom-cta"><div className="container cta-inner"><div><span className="cta-tag">A NEW LIBRARY IS COMING</span><h2>Built from scratch.<br/>Free for everyone.</h2><p>We're working on fresh activities and resources for UK learners.</p></div><Link href="/resources" className="button button-light">Explore categories <ArrowRight size={18}/></Link></div></section></>}
+import { Sticker, Teachrex } from "@/components/Stationery";
+import Activities from "@/components/Activities";
+
+export default function HomePage(){
+  return <>
+    <section className="notebook">
+      <div className="container hero">
+        <div className="intro">
+          <div className="kicker"><Star size={19} fill="#ffda56"/> Free UK teaching resources</div>
+          <h1>What shall we<br/><span>learn today?
+            <svg viewBox="0 0 470 24" aria-hidden="true"><path fill="#ffc42a" d="M1 17Q188-11 467 11L456 17Q215 6 5 24Z"/></svg>
+          </span></h1>
+          <p>Find worksheets, games and classroom tools for KS1 to GCSE. Free to use at school or at home.</p>
+          <form className="find" action="/resources" role="search">
+            <Search aria-hidden="true"/><input type="search" name="q" aria-label="Search resources" placeholder="Search a topic or subject"/>
+            <button className="button button-primary" type="submit">Search</button>
+          </form>
+          <div className="quick"><b>Try</b>{["Maths","English","Science"].map(s=><Link href={"/resources?q="+s} key={s}>{s}</Link>)}</div>
+        </div>
+        <Teachrex/>
+      </div>
+    </section>
+    <section className="container stages">
+      <div className="row-title"><h2>Choose a key stage</h2><Link href="/resources">All resources <ArrowRight size={18}/></Link></div>
+      <div className="stage-grid">{STAGES.map((s,i)=>
+        <Link key={s.id} className="stage-card" href={"/resources?stage="+s.id}>
+          <div><h3>{s.id}{i===3?" / GCSE":""}</h3><span>{s.years}</span></div>
+          <Sticker kind={i}/><ArrowRight size={21}/>
+        </Link>
+      )}</div>
+    </section>
+    <section className="container play">
+      <div className="row-title"><h2>In the classroom</h2><Link href="/tools">All tools <ArrowRight size={18}/></Link></div>
+      <Activities/>
+    </section>
+  </>;
+}
